@@ -1,17 +1,33 @@
 from fastapi import FastAPI
 
+from app.routes.healthy import router as healthy_router
+from config import settings
+
 app = FastAPI(
-    title="LMS Prolect",
+    title=settings.APP_NAME,
     description="learning management system backend",
-    version="1.0.0",
+    version=settings.APP_VERSION,
+    debug=settings.DEBUG,
 )
 
+app.include_router(healthy_router, prefix=settings.API_PREFIX)
 
+
+@app.get(f"{settings.API_PREFIX}/")
 @app.get("/")
 def root():
-    return {"message": "welcome to LMS api"}
+    return {
+        "message": f"welcome to {settings.APP_NAME}",
+        "version": settings.APP_VERSION,
+    }
 
 
-@app.get("/")
-def health_check():
-    return {"message": "backend is healthy"}
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "main:app",
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=settings.APP_ENV == "development",
+    )
